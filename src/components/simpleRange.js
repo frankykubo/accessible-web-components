@@ -95,9 +95,19 @@ template.innerHTML = `
         border: var(--sliderCircleFocusBorder);
       }
 
+      .min-max-slider > .range-input.outlined::-webkit-slider-thumb {
+        /* Accessible border on focus */
+        border: var(--sliderCircleFocusBorder);
+      }
+
       .min-max-slider > .range-input:focus::-moz-range-thumb {
           /* Accessible border on focus */
           border: var(--sliderCircleFocusBorder);
+      }
+
+      .min-max-slider > .range-input.outlined::-moz-range-thumb {
+        /* Accessible border on focus */
+        border: var(--sliderCircleFocusBorder);
       }
         
       span.value {
@@ -141,7 +151,30 @@ class SimpleRange extends HTMLElement {
     // on the disconnectedCallback, you can't just remove an anonymous function
     // otherwise
     this.emitRangeSelection = () => this.emitRange();
-    this.onRangeInput = (el) => this.update(el.target);
+    this.onRangeInput = (el) => {
+      this.update(el.target)
+      this.emitRangeSelection()
+    };
+
+    this.onKeyDownInput = (event) => {
+      const targetId = event.target?.id;
+      const pressedKey = event.key;
+      if (event.target?.localName !== 'input' || (targetId !== 'max' && targetId !== 'min')) {
+        return;
+      }
+      if (pressedKey !== 'ArrowLeft' && pressedKey !== 'ArrowRight') {
+        return;
+      }
+      const customEvent = new CustomEvent('customRangeArrowPressed', {
+        detail: {
+            key: pressedKey,
+            focusedInputId: targetId,
+            element: event.target,
+        }
+      });
+      // Dispatch the custom event from the same element
+      document.dispatchEvent(customEvent);
+    };
 
     // Setting up the shadow DOM
     this.attachShadow({ mode: 'open' });
@@ -480,6 +513,9 @@ class SimpleRange extends HTMLElement {
       this.emitRangeSelection
     );
 
+    min.addEventListener('keydown', this.onKeyDownInput);
+    max.addEventListener('keydown', this.onKeyDownInput);
+
     this.setupResetFunctionality();
     this.setupRangeSetFunctionality();
   }
@@ -552,8 +588,8 @@ class SimpleRange extends HTMLElement {
     document.addEventListener('range-set', (event) => {
       if (
         !event.detail ||
-        !event.detail.minValue ||
-        !event.detail.maxValue ||
+        !Number.isInteger(event.detail.minValue) ||
+        !Number.isInteger(event.detail.maxValue) ||
         !event.detail.sliderId
       ) {
         console.error(
@@ -569,6 +605,7 @@ class SimpleRange extends HTMLElement {
       if (event.detail.sliderId === this.sliderId) {
         this.presetMin = event.detail.minValue;
         this.presetMax = event.detail.maxValue;
+        this.emitRangeSelection()
       }
     });
   }
