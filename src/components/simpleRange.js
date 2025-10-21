@@ -1,5 +1,5 @@
 /*
-  SimpleRange v1.0.14 | Repo: https://github.com/maxshuty/accessible-web-components/src/components/simpleRange.js
+  SimpleRange v1.0.16 | Repo: https://github.com/maxshuty/accessible-web-components/src/components/simpleRange.js
   By Max Poshusta | https://github.com/maxshuty | https://www.linkedin.com/in/maxposhusta/
 */
 
@@ -299,6 +299,10 @@ class SimpleRange extends HTMLElement {
       this.getAttribute('event-name-to-emit-on-change') ||
       constants.CUSTOM_EVENT_TO_EMIT_NAME
     );
+  }
+
+  get emitEventOnUpdate() {
+    return this.hasAttribute('emit-event-on-update');
   }
 
   get numberLocale() {
@@ -741,6 +745,12 @@ class SimpleRange extends HTMLElement {
     maxSliderInput.setAttribute('data-value', maxValue);
 
     this.draw(slider, this.getAverage(minValue, maxValue));
+
+    if (this.emitEventOnUpdate) {
+      // Emit the custom event so that the consumer of this component
+      // can do whatever they need when the cursor is sliding.
+      this.emitRange();
+    }
   }
 
   isValidRangeSelection(el, minValue, maxValue) {
@@ -902,6 +912,16 @@ class SimpleRange extends HTMLElement {
       lower.setAttribute(constants.RANGE_INPUT_DATA_LABEL_MIN, '');
 
       upper.setAttribute('type', 'number');
+      upper.setAttribute(constants.MIN, this.minRange);
+      upper.setAttribute(constants.MAX, this.maxRange);
+      upper.setAttribute(constants.RANGE_INPUT_DATA_LABEL_MAX, '');
+
+      lower.setAttribute('step', '1');
+      lower.setAttribute(constants.MAX, this.minRange);
+      lower.setAttribute(constants.MAX, this.maxRange);
+      lower.setAttribute(constants.RANGE_INPUT_DATA_LABEL_MIN, '');
+
+      upper.setAttribute('step', '1');
       upper.setAttribute(constants.MIN, this.minRange);
       upper.setAttribute(constants.MAX, this.maxRange);
       upper.setAttribute(constants.RANGE_INPUT_DATA_LABEL_MAX, '');

@@ -74,6 +74,7 @@ Optional attributes you can provide to customize your range selector to fit your
 | `min-label` | string | Accessibility label for the minimum value label | `'Minimum'` |
 | `max-label` | string | Accessibility label for the maximium value label | `'Maximum'` |
 | `event-name-to-emit-on-change` | string | The event name that will be emitted when the user adjusts the range. I.e. document.addEventListener('my-custom-range-changed-event-name-here', () => doStuff() | `range-changed` |
+| `emit-event-on-update` | boolean | Whether or not to emit the event when the cursor is sliding | `false` |
 | `inputs-for-labels` | boolean | Whether or not to use inputs instead of labels so that the user can manually type in the range. Simply add the `inputs-for-labels` attribute for this to work (truth is inferred by the presence of this attribute existing) | `false` |
 | `hide-label` | boolean | Whether or not to hide the label. Simply add the `hide-label` attribute for this to work (truth is inferred by the presence of this attribute existing) | `false` |
 | `hide-legend` | boolean | Whether or not to hide the legend. Simply add the `hide-legend` attribute for this to work (truth is inferred by the presence of this attribute existing) | `false` |
@@ -205,6 +206,19 @@ the user has adjusted the ranges:
 />
 ```
 
+If you need to listen for events while sliding the cursor, then you can set `emit-event-on-update`:
+
+```
+<range-selector
+  min-range="1092"
+  max-range="2022"
+  min-label="i18nMinLabel"
+  max-label="i18nMaxLabel"
+  id="yearRangeSelector"
+  emit-event-on-update
+/>
+```
+
 Hiding the legend using `hide-legend`:
 
 ```
@@ -255,7 +269,8 @@ They are to used for accessibility and screen readers and **if you want this to 
 
 Created by [**Max Poshusta**](https://www.linkedin.com/in/maxposhusta/)
 
-[**sincspecv**](https://github.com/sincspecv) added [**`number-locale`**](https://github.com/maxshuty/accessible-web-components/pull/15)
+- [**sincspecv**](https://github.com/sincspecv) added [**`number-locale`**](https://github.com/maxshuty/accessible-web-components/pull/15)
+- [**dapicester**](https://github.com/dapicester) added [**`emit-event-on-update`**](https://github.com/maxshuty/accessible-web-components/pull/29)
 
 ### **Contributions**
 
